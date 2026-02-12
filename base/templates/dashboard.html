@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HabitFlow Pro | Elevated</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Light Theme Palette */
+            --bg: #f8fafc;
+            --sidebar-bg: #ffffff;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --accent-soft: rgba(99, 102, 241, 0.1);
+            --success: #10b981;
+            --success-soft: #d1fae5;
+            --danger: #f43f5e;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --glass: rgba(255, 255, 255, 0.8);
+            --border: #e2e8f0;
+            --card-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Base Styles */
+        * {
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            display: flex;
+            flex-direction: row;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        /* Sidebar Customization */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            width: 280px;
+            height: 100vh;
+            padding: 30px 20px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 40px;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-box {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent), #a855f7);
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .nav-label {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        #habitList {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding-right: 5px;
+        }
+
+        /* Scrollbar Styling */
+        #habitList::-webkit-scrollbar { width: 4px; }
+        #habitList::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+        .habit-nav-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: 1px solid transparent;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .habit-nav-item:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: var(--accent-soft);
+        }
+
+        /* Main Container */
+        .main-container {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            background: radial-gradient(circle at top right, var(--accent-soft), transparent);
+        }
+
+        .calendar-wrapper {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 30px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: var(--card-shadow);
+        }
+
+        /* Grid Layouts */
+        .calendar-header, .habit-row {
+            display: grid;
+            grid-template-columns: 180px repeat(14, 1fr);
+            gap: 12px;
+            align-items: center;
+        }
+
+        .calendar-header {
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+        }
+
+        .date-col {
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .date-col b {
+            display: block;
+            font-size: 1.4rem;
+            margin: 4px 0;
+        }
+
+        .month-label { font-size: 0.7rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); }
+        .date-col span:last-child { font-size: 0.75rem; color: var(--text-muted); }
+
+        .today-highlight {
+            background: var(--accent);
+            color: white !important;
+            border-radius: 12px;
+            padding: 8px 0;
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+        }
+        .today-highlight b, .today-highlight .month-label, .today-highlight span { color: white !important; }
+
+        /* Habit Row & Cells */
+        .habit-row { margin-bottom: 15px; }
+        .habit-name-cell { font-weight: 700; font-size: 1.1rem; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .cell {
+            aspect-ratio: 1/1;
+            background: var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .cell:hover { transform: scale(1.1); filter: brightness(0.9); }
+        .cell.done { background: var(--success); color: white; animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .cell.skipped { background: var(--danger); color: white; animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        @keyframes pop {
+            0% { transform: scale(0.8); }
+            100% { transform: scale(1); }
+        }
+
+        /* Stats Panel */
+        .stats-panel {
+            width: 280px;
+            padding: 30px 20px;
+            background: var(--sidebar-bg);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: var(--bg);
+            padding: 24px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        .stat-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+        .stat-val { font-size: 2.2rem; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+        .stat-card div:last-child { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+
+        /* Dropdown Menu */
+        .dropdown-menu {
+            position: absolute;
+            top: 40px;
+            right: 10px;
+            background: var(--sidebar-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            min-width: 140px;
+            z-index: 100;
+            overflow: hidden;
+        }
+        .dropdown-menu div { padding: 12px 16px; font-size: 0.9rem; font-weight: 600; }
+        .dropdown-menu div:hover { background: var(--accent-soft); color: var(--accent); }
+
+        /* Buttons & Modals */
+        .add-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+        }
+        .add-btn:hover { background: var(--accent-hover); transform: translateY(-2px); }
+
+        .theme-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 18px;
+            border-radius: 50px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            font-weight: 700;
+            background: var(--sidebar-bg);
+            color: var(--text-main);
+            z-index: 1000;
+            box-shadow: var(--card-shadow);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: var(--sidebar-bg);
+            padding: 32px;
+            border-radius: 24px;
+            width: 360px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--border);
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            margin: 20px 0;
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+        }
+        .modal-content input:focus { border-color: var(--accent); }
+
+        /* Responsive */
+        @media(max-width: 1100px) {
+            body { flex-direction: column; overflow-y: auto; }
+            .sidebar, .stats-panel { width: 100%; height: auto; border: none; }
+            .main-container { padding: 20px; }
+            .calendar-wrapper { overflow-x: auto; }
+            .calendar-header, .habit-row { width: 900px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<button class="theme-btn" onclick="toggleTheme()">🌓 Theme</button>
+
+<aside class="sidebar">
+    <div class="brand">
+        <div class="logo-box"></div>
+        <span>HabitFlow</span>
+    </div>
+    <p class="nav-label">Your Habits</p>
+    <div id="habitList"></div>
+    <button class="add-btn" onclick="openModal()">+ New Habit</button>
+</aside>
+
+<main class="main-container">
+    <div class="calendar-wrapper">
+        <div class="calendar-header" id="calendarHeader"><div></div></div>
+        <div id="habitGrid"></div>
+    </div>
+</main>
+
+<aside class="stats-panel">
+    <div class="stat-card"><div class="stat-val" id="totalDone">0</div><div>Check-ins</div></div>
+    <div class="stat-card"><div class="stat-val" id="currentStreak">0</div><div>Current Streak</div></div>
+    <div class="stat-card"><div class="stat-val" id="highestStreak">0</div><div>Personal Best</div></div>
+</aside>
+
+<div class="modal" id="habitModal">
+    <div class="modal-content">
+        <h3 style="margin:0">Create Habit</h3>
+        <input type="text" id="habitInput" placeholder="e.g. Morning Yoga">
+        <div style="display: flex; gap: 10px;">
+            <button class="add-btn" style="flex:2" onclick="saveHabit()">Create</button>
+            <button class="add-btn" style="flex:1; background: #e2e8f0; color: #475569;" onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let habits = [];
+
+/* STORAGE */
+function saveToStorage() { localStorage.setItem("habitflow_data", JSON.stringify(habits)); }
+function loadFromStorage() { const data = localStorage.getItem("habitflow_data"); if(data) habits = JSON.parse(data); }
+
+/* HEADER */
+function renderCalendarHeader(){
+    const header = document.getElementById("calendarHeader"); header.innerHTML="<div></div>";
+    const todayDate = new Date(); const today = todayDate.getDate();
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    for(let i=1;i<=14;i++){
+        const div = document.createElement("div"); div.className="date-col";
+        const date = new Date(todayDate.getFullYear(), todayDate.getMonth(), i);
+        div.innerHTML=`<span class="month-label">${months[date.getMonth()]}</span><b>${i}</b><span>${days[date.getDay()]}</span>`;
+        if(i===today) div.classList.add("today-highlight");
+        header.appendChild(div);
+    }
+}
+
+/* MODAL */
+function openModal(){document.getElementById("habitModal").style.display="flex";}
+function closeModal(){document.getElementById("habitModal").style.display="none";}
+
+/* SAVE HABIT */
+function saveHabit(){
+    const name = document.getElementById("habitInput").value; if(!name) return;
+    habits.push({name,data:Array(14).fill(null)}); document.getElementById("habitInput").value="";
+    closeModal(); saveToStorage(); render();
+}
+
+/* TOGGLE CELL */
+function toggleCell(hIndex,dIndex){
+    const current = habits[hIndex].data[dIndex];
+    if(current===null) habits[hIndex].data[dIndex]="done";
+    else if(current==="done") habits[hIndex].data[dIndex]="skipped";
+    else habits[hIndex].data[dIndex]=null;
+    saveToStorage(); render();
+}
+
+/* STREAKS */
+function calculateStreak(data){
+    let current=0,max=0,temp=0;
+    data.forEach(status=>{ if(status==="done"){ temp++; current=temp; } else temp=0; if(temp>max) max=temp; });
+    return {current,max};
+}
+
+/* RENDER */
+function render(){
+    const grid = document.getElementById("habitGrid");
+    const list = document.getElementById("habitList");
+    grid.innerHTML = "";
+    list.innerHTML = "";
+    let totalDone = 0, currentStreak = 0, highestStreak = 0;
+
+    habits.forEach((habit, hIndex) => {
+        // Sidebar list
+        const listItem = document.createElement("div");
+        listItem.className = "habit-nav-item";
+        listItem.innerText = habit.name;
+        listItem.style.position = "relative";
+
+        const menuBtn = document.createElement("button");
+        menuBtn.innerText = "⋮";
+        menuBtn.style.cssText = "background:transparent; border:none; cursor:pointer; font-weight:bold; font-size:1.1rem; color:var(--text-muted)";
+
+        const dropdown = document.createElement("div");
+        dropdown.className = "dropdown-menu";
+        dropdown.style.display = "none";
+
+        const modifyOption = document.createElement("div");
+        modifyOption.innerText = "Rename";
+        modifyOption.onclick = (e) => {
+            e.stopPropagation();
+            const newName = prompt("Rename habit:", habits[hIndex].name);
+            if(newName){ habits[hIndex].name = newName; saveToStorage(); render(); }
+        };
+
+        const deleteOption = document.createElement("div");
+        deleteOption.innerText = "Delete";
+        deleteOption.style.color = "var(--danger)";
+        deleteOption.onclick = (e) => {
+            e.stopPropagation();
+            if(confirm(`Delete "${habits[hIndex].name}"?`)){ habits.splice(hIndex, 1); saveToStorage(); render(); }
+        };
+
+        dropdown.appendChild(modifyOption); dropdown.appendChild(deleteOption);
+        menuBtn.onclick = (e) => {
+            e.stopPropagation();
+            document.querySelectorAll('.dropdown-menu').forEach(d => { if(d !== dropdown) d.style.display = 'none'; });
+            dropdown.style.display = dropdown.style.display === "none" ? "block" : "none";
+        };
+
+        listItem.appendChild(menuBtn); listItem.appendChild(dropdown);
+        list.appendChild(listItem);
+
+        // Grid row
+        const row = document.createElement("div");
+        row.className = "habit-row";
+        const nameLabel = document.createElement("div");
+        nameLabel.className = "habit-name-cell";
+        nameLabel.innerText = habit.name;
+        row.appendChild(nameLabel);
+
+        habit.data.forEach((status, dIndex) => {
+            const cell = document.createElement("div");
+            cell.className = "cell";
+            if(status === "done") { cell.classList.add("done"); cell.innerHTML = "✓"; totalDone++; }
+            if(status === "skipped") { cell.classList.add("skipped"); cell.innerHTML = "✕"; }
+            cell.onclick = () => toggleCell(hIndex, dIndex);
+            row.appendChild(cell);
+        });
+
+        const streaks = calculateStreak(habit.data);
+        if(streaks.current > currentStreak) currentStreak = streaks.current;
+        if(streaks.max > highestStreak) highestStreak = streaks.max;
+        grid.appendChild(row);
+    });
+
+    document.getElementById("totalDone").innerText = totalDone;
+    document.getElementById("currentStreak").innerText = currentStreak;
+    document.getElementById("highestStreak").innerText = highestStreak;
+}
+
+document.addEventListener("click", () => { document.querySelectorAll('.dropdown-menu').forEach(d => d.style.display = 'none'); });
+
+/* THEME */
+function applyTheme(theme){
+    const root=document.documentElement;
+    if(theme==="dark"){
+        root.style.setProperty('--bg','#0f172a'); 
+        root.style.setProperty('--sidebar-bg','#1e293b');
+        root.style.setProperty('--border','#334155');
+        root.style.setProperty('--accent-soft','rgba(99, 102, 241, 0.2)');
+        root.style.setProperty('--text-main','#f8fafc');
+        root.style.setProperty('--text-muted','#94a3b8');
+        root.style.setProperty('--glass','rgba(30,41,59,0.8)');
+    } else {
+        root.style.setProperty('--bg','#f8fafc'); 
+        root.style.setProperty('--sidebar-bg','#ffffff');
+        root.style.setProperty('--border','#e2e8f0');
+        root.style.setProperty('--accent-soft','rgba(99, 102, 241, 0.1)');
+        root.style.setProperty('--text-main','#0f172a');
+        root.style.setProperty('--text-muted','#64748b');
+        root.style.setProperty('--glass','rgba(255,255,255,0.8)');
+    }
+    localStorage.setItem("habitflow_theme",theme);
+}
+
+function toggleTheme(){
+    const current = localStorage.getItem("habitflow_theme") || "light";
+    applyTheme(current==="light"?"dark":"light");
+}
+
+/* INIT */
+loadFromStorage();
+applyTheme(localStorage.getItem("habitflow_theme")||"light");
+renderCalendarHeader();
+render();
+</script>
+
+</body>
+</html>
